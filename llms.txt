@@ -2,3 +2,5 @@
 
 - [Proposal](https://drosi94.github.io/a2a-paid-artifact-access/proposal.md)
 - [Interactive example](https://drosi94.github.io/a2a-paid-artifact-access/)
+
+[Discuss this proposal in A2A issue #2646](https://github.com/a2aproject/A2A/issues/2646)

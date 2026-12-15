@@ -30,3 +30,5 @@ Use a synthetic report and two independently implemented clients. Interrupt deli
 - Would another implementation be interested in running the recovery test with us?
 
 We would welcome feedback before specifying fields or requesting [experimental extension sponsorship](https://a2a-protocol.org/latest/topics/extension-and-binding-governance/).
+
+[Discuss this proposal in A2A issue #2646](https://github.com/a2aproject/A2A/issues/2646)
