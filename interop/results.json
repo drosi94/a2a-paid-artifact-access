@@ -1,0 +1,114 @@
+{
+  "fixture": "synthetic-report-v1",
+  "agreement": {
+    "provider": "example-seller",
+    "tenant": "lab",
+    "taskId": "task-7",
+    "artifactId": "report",
+    "revision": "v1",
+    "sha256": "60fbc0da9bbf889d62aea1d9d8e8f503a47a4385874ffe79115be9190c6951bb",
+    "recipient": "buyer-1",
+    "purchaseRef": "purchase-42",
+    "accessUntil": "2030-01-08T00:00:00Z",
+    "retrievalPath": "/purchases/purchase-42/report"
+  },
+  "settlementRequests": 1,
+  "simulatedCharges": 1,
+  "taskSubmissions": 0,
+  "passed": 16,
+  "checks": [
+    {
+      "name": "lost-settlement-response",
+      "minutes": 0,
+      "beforePaymentStatus": 403,
+      "response": "disconnected"
+    },
+    {
+      "name": "expired-temporary-url",
+      "minutes": 60,
+      "http": 410
+    },
+    {
+      "name": "second-client",
+      "minutes": 60,
+      "outcome": "verified",
+      "task": "found",
+      "sha256": "60fbc0da9bbf889d62aea1d9d8e8f503a47a4385874ffe79115be9190c6951bb"
+    },
+    {
+      "name": "parallel-retries",
+      "minutes": 60,
+      "verified": 2
+    },
+    {
+      "name": "recipient-binding",
+      "minutes": 60,
+      "outcome": "recipient-mismatch",
+      "task": "skipped"
+    },
+    {
+      "name": "tenant-binding",
+      "minutes": 60,
+      "outcome": "recipient-mismatch",
+      "task": "skipped"
+    },
+    {
+      "name": "other-buyer",
+      "minutes": 60,
+      "http": 404
+    },
+    {
+      "name": "other-tenant",
+      "minutes": 60,
+      "http": 404
+    },
+    {
+      "name": "no-credentials",
+      "minutes": 60,
+      "http": 401
+    },
+    {
+      "name": "changed-revision",
+      "minutes": 60,
+      "outcome": "revision-mismatch",
+      "task": "found"
+    },
+    {
+      "name": "changed-bytes",
+      "minutes": 60,
+      "outcome": "digest-mismatch",
+      "task": "found"
+    },
+    {
+      "name": "temporary-outage",
+      "minutes": 60,
+      "outcome": "unavailable",
+      "task": "found"
+    },
+    {
+      "name": "outage-retry",
+      "minutes": 60,
+      "outcome": "verified",
+      "task": "found",
+      "sha256": "60fbc0da9bbf889d62aea1d9d8e8f503a47a4385874ffe79115be9190c6951bb"
+    },
+    {
+      "name": "purged-task",
+      "minutes": 60,
+      "outcome": "verified",
+      "task": "missing",
+      "sha256": "60fbc0da9bbf889d62aea1d9d8e8f503a47a4385874ffe79115be9190c6951bb"
+    },
+    {
+      "name": "closed-window",
+      "minutes": 10080,
+      "outcome": "expired",
+      "task": "missing"
+    },
+    {
+      "name": "other-buyer-after-expiry",
+      "minutes": 10080,
+      "http": 404
+    }
+  ]
+}

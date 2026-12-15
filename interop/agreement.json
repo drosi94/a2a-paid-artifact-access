@@ -1,0 +1,12 @@
+{
+  "provider": "example-seller",
+  "tenant": "lab",
+  "taskId": "task-7",
+  "artifactId": "report",
+  "revision": "v1",
+  "sha256": "60fbc0da9bbf889d62aea1d9d8e8f503a47a4385874ffe79115be9190c6951bb",
+  "recipient": "buyer-1",
+  "purchaseRef": "purchase-42",
+  "accessUntil": "2030-01-08T00:00:00Z",
+  "retrievalPath": "/purchases/purchase-42/report"
+}
