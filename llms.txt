@@ -1,0 +1,4 @@
+# A2A paid artifact access
+
+- [Proposal](https://drosi94.github.io/a2a-paid-artifact-access/proposal.md)
+- [Interactive example](https://drosi94.github.io/a2a-paid-artifact-access/)

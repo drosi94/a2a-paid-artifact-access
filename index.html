@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recover a paid artifact | A2A proposal by AstroCode LP and StellarFirm.ai</title>
+<meta name="description" content="An A2A discussion draft on recovering a paid agent result when delivery fails. Follow a buyer across two clients, one payment and one verified report.">
+<link rel="canonical" href="https://drosi94.github.io/a2a-paid-artifact-access/">
+<link rel="alternate" type="text/markdown" href="proposal.md">
+<link rel="icon" href="star.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pay once. Recover the result.">
+<meta property="og:description" content="An A2A proposal for recovering access to paid artifacts by AstroCode LP and StellarFirm.ai.">
+<meta property="og:url" content="https://drosi94.github.io/a2a-paid-artifact-access/">
+<meta property="og:image" content="https://drosi94.github.io/a2a-paid-artifact-access/preview.png">
+<meta property="og:image:alt" content="An illustrated report above a stack of records, linked to one payment.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<script defer src="demo.js"></script>
+</head>
+<body>
+<header>
+ <a class="brand" href="https://stellarfirm.ai/"><img src="star.svg" width="30" height="30" alt="">StellarFirm</a>
+ <span class="by">AstroCode LP</span>
+ <a class="gh" href="https://github.com/drosi94/a2a-paid-artifact-access">View on GitHub <span aria-hidden="true">↗</span></a>
+</header>
+<main>
+<section class="hero" aria-labelledby="title">
+ <div class="intro">
+  <div class="tag"><i></i>A2A extension proposal <b>/</b> Draft</div>
+  <h1 id="title">Pay once.<br>Recover <br class="wrap">the result<span>.</span></h1>
+  <p>An agent pays for a report. The connection drops. How can the buyer retrieve the same file from another client without paying again?</p>
+  <a class="button" href="#proposal">Read the proposal <span aria-hidden="true">↓</span></a>
+ </div>
+ <figure id="demo" data-state="0" aria-label="Interactive example of a paid report changing hands">
+ <svg class="art" viewBox="0 0 540 430" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#777781"/></pattern>
+   <radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+   <mask id="mask"><rect width="540" height="430" fill="url(#fade)"/></mask>
+   <linearGradient id="slab" x2="0.8" y2="0.9"><stop stop-color="#42464a"/><stop offset="1" stop-color="#121316"/></linearGradient>
+   <linearGradient id="lime" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6ffcf"/><stop offset=".48" stop-color="#d9ff3f"/><stop offset="1" stop-color="#9aba17"/></linearGradient>
+   <linearGradient id="paper" x2=".85" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#d5d4ce"/></linearGradient>
+   <filter id="glow" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="13"/></filter>
+   <path id="tile" d="M92 218 Q80 211 92 204 L252 116 Q266 108 280 116 L451 205 Q464 212 451 219 L291 307 Q277 315 263 307Z"/>
+   <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V5" stroke="#d9ff3f" stroke-opacity=".38"/></pattern>
+   <path id="pin" d="M-5 0H5 M0 -5V5"/>
+  </defs>
+  <rect width="540" height="430" fill="url(#grid)" mask="url(#mask)"/>
+  <g stroke="#3b3d40" stroke-width=".8">
+   <path d="M20 194 415 407M517 194 122 407M20 293 460 53M520 293 80 53" stroke-dasharray="3 5"/>
+   <use href="#pin" x="55" y="102"/><use href="#pin" x="485" y="102"/><use href="#pin" x="55" y="331"/><use href="#pin" x="485" y="331"/>
+  </g>
+  <g transform="translate(0 76)">
+   <use href="#tile" y="14" fill="#111215" stroke="#56575c"/>
+   <use href="#tile" y="7" fill="#17181a" stroke="#383a40"/>
+   <use href="#tile" fill="url(#slab)" stroke="#747679"/>
+   <use href="#tile" transform="translate(27 21) scale(.9)" fill="url(#hatch)" stroke="#909488" stroke-width=".7"/>
+   <path d="m111 235 19 10m5 3 6 3" stroke="#d9ff3f" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g class="bridge">
+   <use href="#tile" y="33" fill="#caff2d" opacity=".23" filter="url(#glow)"/>
+   <use href="#tile" y="36" fill="#839421"/>
+   <use href="#tile" y="32" fill="url(#lime)"/>
+   <g transform="matrix(.86 .45 -.86 .47 264 159)" stroke="#3b4911" stroke-width="2">
+    <rect width="193" height="182" rx="9" stroke-dasharray="4 5"/>
+    <path d="M16 156h95m-95 7h30m6 0h9m10 0h8M151 158h25m-25 6h25"/>
+   </g>
+  </g>
+  <g class="file">
+   <use href="#tile" y="-15" fill="#090a0d" stroke="#5b5e62"/>
+   <use href="#tile" y="-22" fill="url(#slab)" stroke="#9d9da2"/>
+   <g transform="matrix(.88 .46 -.88 .48 265 19)">
+    <path d="M0 6Q0 0 6 0H141L185 44V174Q185 180 179 180H6Q0 180 0 174Z" fill="#66686c" transform="translate(4 4)"/>
+    <path d="M0 6Q0 0 6 0H141L185 44V174Q185 180 179 180H6Q0 180 0 174Z" fill="url(#paper)"/>
+    <path d="M141 0V44H185" fill="#a9abaa"/>
+    <path d="M146 5V40H181" fill="white"/>
+    <g fill="#1c1d20">
+     <rect x="17" y="19" width="41" height="5" rx="2"/>
+     <rect x="17" y="34" width="96" height="10" rx="2"/>
+     <path d="M17 56H93M17 62H67M17 145H168M17 152H154M17 159H90" stroke="#808486" stroke-width="3"/>
+     <rect x="17" y="78" width="151" height="56" rx="4"/>
+     <path d="M26 117 50 107 71 112 100 89 123 102 159 88V125H26Z" fill="#434d25"/>
+     <path d="M26 117 50 107 71 112 100 89 123 102 159 88" stroke="#d9ff3f" stroke-width="3.5"/>
+     <circle cx="159" cy="88" r="4" fill="#d9ff3f"/>
+    </g>
+   </g>
+  </g>
+  <g class="info" font-family="ui-monospace,monospace" font-size="12" letter-spacing="1.1">
+   <path d="M340 62 385 24H490" stroke="#83848a"/>
+   <circle cx="340" cy="62" r="3" fill="#f3efe6"/>
+   <text x="390" y="16" fill="#d6d6d3">REPORT · V1</text>
+   <path d="M173 341 134 385H34" stroke="#808885"/>
+   <circle cx="173" cy="341" r="3" fill="#d9ff3f"/>
+   <text x="34" y="375" fill="#d9ff3f">1 PAYMENT</text>
+  </g>
+  <g transform="translate(414 264)">
+   <circle r="35" fill="#070709" stroke="#55595d" stroke-width="1.5"/>
+   <circle r="30" fill="#d9ff3f"/>
+   <g stroke="#101214" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+    <path class="paid" d="M-13 0 -4 9 13 -9"/>
+    <path class="lost" d="M-10 -10 10 10M10 -10 -10 10"/>
+    <path class="again" d="M-10 -7A13 13 0 1 1-12 5M-12 -16V-5H-1"/>
+    <path class="done" d="M-13 0 -4 9 13 -9"/>
+   </g>
+  </g>
+ </svg>
+ <figcaption>
+  <div aria-live="polite" aria-atomic="true">
+   <div class="counter">Walkthrough <span id="step">01 / 04</span></div>
+   <strong id="stage">Payment confirmed</strong>
+   <div id="detail">Client A pays for revision 1 of the report.</div>
+  </div>
+  <button type="button" id="next" aria-label="Show next step"><span aria-hidden="true">→</span></button>
+ </figcaption>
+ </figure>
+</section>
+<section id="proposal" class="block">
+ <div class="side"><span>01</span> Proposal</div>
+ <div class="copy">
+ <h2>The link expires. The buyer still has access rights.</h2>
+ <p>Imagine a report the buyer can download for a week through a link that lasts ten minutes. Looking up the completed task may give them the same expired link. We propose a way to retrieve the original file from another client within that week.</p>
+ <ol>
+  <li><h3>Agree on the file.</h3><p>Both agents opt in through an Agent Card extension. Before payment, the buyer checks the terms, intended recipient, retrieval window and a fingerprint of the protected file.</p></li>
+  <li><h3>Separate payment from access.</h3><p>A settled payment can still leave the buyer waiting. Report whether access is pending, ready, expired or needs intervention without changing the completed task.</p></li>
+  <li><h3>Recover the original.</h3><p>Authenticate the buyer, check the purchase and return access to the same revision. A receipt alone grants nothing. If recovery fails, explain how to seek a remedy.</p></li>
+ </ol>
+ <p class="note">This draft leaves payment, storage and key services up to the provider. A matching fingerprint verifies the bytes. It can’t tell you whether the report is good.</p>
+ </div>
+</section>
+<section class="block">
+ <div class="side"><span>02</span> Open test</div>
+ <div class="copy">
+ <h2>Can your client recover our report?</h2>
+ <p>We’re looking for a second implementation. Let’s interrupt delivery after payment, then switch clients. The same buyer should get the same bytes with one charge. A different buyer presenting the receipt should get no access.</p>
+ <p>Could existing A2A extensions cover this? Which identifiers should survive a client change?</p>
+ <div class="actions"><a class="button discussion" href="https://github.com/a2aproject/A2A/issues">Discuss on GitHub ↗</a><a href="proposal.md">Full draft <span aria-hidden="true">↗</span></a></div>
+ </div>
+</section>
+</main>
+<footer><span>Proposed by AstroCode LP and <a href="https://stellarfirm.ai/">StellarFirm.ai</a></span><span>Independent draft · No A2A endorsement</span></footer>
+</body>
+</html>

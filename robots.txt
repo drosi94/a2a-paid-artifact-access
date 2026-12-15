@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://drosi94.github.io/a2a-paid-artifact-access/sitemap.txt
