@@ -1,34 +1,41 @@
-# A2A extension discussion — Recovering access to a paid artifact
+# Recovering access to a paid A2A artifact
 
-**Proposed by [AstroCode LP](https://astrocode.tech/) and [StellarFirm.ai](https://stellarfirm.ai/) · Discussion draft**
+**Discussion draft by [AstroCode LP](https://astrocode.tech/) and [StellarFirm.ai](https://stellarfirm.ai/)**
 
-An agent pays for a generated report. The connection drops after settlement but before the buyer receives access. The buyer reconnects through another A2A client. How can it retrieve the exact report it purchased without paying twice or asking the seller to run the task again?
+An agent buys seven days of access to a generated report. Its ten-minute download link expires after the connection drops. The seller has recorded payment, but the buyer never received confirmation. How can the buyer recover the same report from another client an hour later?
 
-For example, the seller promises access for a week, but each download link lasts ten minutes. Looking up the completed task may return a stale link. Can an authenticated buyer obtain fresh access without changing the task?
+[Walk through the example](https://drosi94.github.io/a2a-paid-artifact-access/) · [Run the experiment](https://github.com/drosi94/a2a-paid-artifact-access#reproduce-the-interrupted-purchase) · [Discuss #2647](https://github.com/a2aproject/A2A/discussions/2647)
 
-## Why this matters
+## Start with the existing protocol
 
-An A2A task can identify a result. The [A2A x402 extension](https://github.com/google-agentic-commerce/a2a-x402/blob/main/spec/v0.2/spec.md) describes payment and settlement. Systems such as [s402 Unlock](https://www.s402-protocol.org/specification) describe how payment can unlock content. We want to test whether agents using different providers can share a small, interoperable way to recover access to a specific artifact after a disruption.
+[GetTask](https://a2a-protocol.org/v1.0.1/specification/#313-get-task) can return a completed task and its artifacts. A [file part](https://a2a-protocol.org/v1.0.1/specification/#416-part) can carry a stable, authenticated URL. The resource behind that URL can serve the bytes or provide fresh access. Reading a task should never trigger another purchase.
+
+The unresolved question is what two implementations need to agree on to make that approach portable. A payment receipt can document settlement. It does not by itself authorize a download or identify the bytes the buyer agreed to buy.
 
 ## Proposed behavior
 
-1. **Discovery.** An Agent Card advertises an optional extension. Both agents opt in before relying on its guarantees. A client that cannot support the extension can decline without incurring a charge.
-2. **Offer.** The seller identifies the task, artifact and immutable revision, a commitment to the protected bytes, the intended recipient, the payment reference and the time window for retrieval. The buyer checks the terms and obtains authorization before payment.
-3. **Settlement and access.** The seller distinguishes payment confirmation from access availability. A buyer can tell whether access is pending, ready, expired or requires intervention. A payment reference alone never authorizes retrieval.
-4. **Recovery.** An authenticated buyer can request the original result again within the agreed window. A retry resolves the same purchase without a second charge. A changed artifact or a different recipient cannot silently inherit access. If the result cannot be recovered, the provider returns an explicit failure and a remedy path.
+1. **Agree before payment.** The seller identifies the provider, tenant where applicable, task, artifact, revision, intended recipient, digest of the final file, purchase reference, retrieval window and a durable way to locate the purchase. The buyer saves the agreement and obtains authorization before paying. Recovery must still work when the client never receives the final payment response.
+2. **Keep the clocks separate.** A temporary URL can expire before access rights do. Completed [tasks may be purged](https://a2a-protocol.org/v1.0.1/specification/#332-error-handling). Keep the task available through the promised period or provide an independently authorized purchase lookup for the rest of the window.
+3. **Authenticate again.** A second client uses its own credentials. The provider verifies the same authorized recipient and tenant on every retrieval. A different buyer cannot use a copied purchase reference to obtain the report or learn about the purchase.
+4. **Verify the original bytes.** For a single report, compare its revision and the digest of the downloaded bytes against the original agreement. A replacement URL alone cannot establish that the report is unchanged. For encrypted delivery, specify which bytes are protected and how the buyer verifies the final plaintext.
+5. **Keep delivery separate from task state.** A completed task stays completed. After settlement, distinguish pending, available, expired and intervention required. A retry resolves the same purchase without another charge or task run. Tell authorized buyers how to seek a remedy if recovery fails.
 
-Use existing A2A artifacts and extension metadata for this experiment. Keep these delivery outcomes separate from the core task lifecycle. The proposal does not prescribe a blockchain, storage provider, payment rail or key service. It makes no claim about the quality of the purchased work or whether a recipient can redistribute plaintext.
+## What the experiment shows
 
-## First interoperability test
+In a [local run](https://github.com/drosi94/a2a-paid-artifact-access/blob/main/interop/results.json), a JavaScript client lost its settlement response. A Python client retrieved matching bytes after the temporary link expired and again after task removal. The fixture recorded one simulated charge and zero new task submissions. Both the changed revision and altered file failed verification. The server denied another buyer, another tenant and a request without credentials. A temporary outage was recoverable. The access window closed at day seven.
 
-Use a synthetic report and two independently implemented clients. Interrupt delivery immediately after payment confirmation. Reconnect as the same buyer through the second client. Verify that only one payment was recorded, the buyer gets the original bytes, and access is denied to a different buyer presenting the same reference. Repeat with an expired offer and a changed artifact.
+This is one synthetic provider and two client programs. The test assumes a trusted agreement and a shared understanding of buyer identity. It does not establish cross-provider interoperability, cryptographic proof of settlement, guaranteed service availability, the quality of a report or control of plaintext after delivery.
 
-## Questions for maintainers
+## When would an extension help?
 
-- Could existing payment and artifact extensions express this behavior through a shared profile, or is a separate extension warranted?
-- Which identifiers must remain stable when the buyer changes clients?
-- Would another implementation be interested in running the recovery test with us?
+If a stable URL and existing payment terms are sufficient across implementations, document that pattern. If clients need independent agreement on the retrieval deadline, digest or delivery outcome, consider a small [artifact metadata profile](https://a2a-protocol.org/v1.0.1/specification/#462-extensions-points). The seller would advertise a versioned URI in its Agent Card. Each client would request it via A2A-Extensions on relevant A2A calls. A buyer relying on recovery would require explicit confirmation of the terms before payment, since an unsupported optional extension can be ignored.
 
-We would welcome feedback before specifying fields or requesting [experimental extension sponsorship](https://a2a-protocol.org/latest/topics/extension-and-binding-governance/).
+The baseline adds no A2A method, task state or mandatory provider. It leaves settlement to mechanisms such as [A2A x402](https://github.com/google-agentic-commerce/a2a-x402/blob/main/spec/v0.2/spec.md). Systems such as [s402 Unlock](https://www.s402-protocol.org/specification) describe a way to control access to content. Recovery concerns the period after settlement.
 
-[Discuss this proposal in A2A issue #2646](https://github.com/a2aproject/A2A/issues/2646)
+## Questions for implementers
+
+- Which information could your second client recover if the buyer never received the settlement response?
+- Can your implementation honor the agreement after the task has been deleted?
+- What, if anything, must be standardized beyond a stable URL and a verifiable purchase record?
+
+[Review issue #2646](https://github.com/a2aproject/A2A/issues/2646) or [share a test result in discussion #2647](https://github.com/a2aproject/A2A/discussions/2647).

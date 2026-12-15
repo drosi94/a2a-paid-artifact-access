@@ -4,3 +4,7 @@
 - [Interactive example](https://drosi94.github.io/a2a-paid-artifact-access/)
 
 [Discuss this proposal in A2A issue #2646](https://github.com/a2aproject/A2A/issues/2646)
+
+- [Reproduce the two-client test](https://github.com/drosi94/a2a-paid-artifact-access#reproduce-the-interrupted-purchase)
+- [Simulation results](https://drosi94.github.io/a2a-paid-artifact-access/interop/results.json)
+- [Cross-client discussion](https://github.com/a2aproject/A2A/discussions/2647)

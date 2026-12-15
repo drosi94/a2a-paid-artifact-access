@@ -27,10 +27,10 @@
 <main>
 <section class="hero" aria-labelledby="title">
  <div class="intro">
-  <div class="tag"><i></i>A2A extension proposal <b>/</b> Draft</div>
+  <div class="tag"><i></i>A2A proposal <b>/</b> Draft</div>
   <h1 id="title">Pay once.<br>Recover <br class="wrap">the result<span>.</span></h1>
   <p>An agent pays for a report. The connection drops. How can the buyer retrieve the same file from another client without paying again?</p>
-  <a class="button" href="#proposal">Read the proposal <span aria-hidden="true">↓</span></a>
+  <a class="button" href="#proposal">See the experiment <span aria-hidden="true">↓</span></a>
  </div>
  <figure id="demo" data-state="0" aria-label="Interactive example of a paid report changing hands">
  <svg class="art" viewBox="0 0 540 430" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -92,7 +92,7 @@
    <text x="390" y="16" fill="#d6d6d3">REPORT · V1</text>
    <path d="M173 341 134 385H34" stroke="#808885"/>
    <circle cx="173" cy="341" r="3" fill="#d9ff3f"/>
-   <text x="34" y="375" fill="#d9ff3f">1 PAYMENT</text>
+   <text x="34" y="375" fill="#d9ff3f" id="count">TERMS SAVED</text>
   </g>
   <g transform="translate(414 264)">
    <circle r="35" fill="#070709" stroke="#55595d" stroke-width="1.5"/>
@@ -107,34 +107,45 @@
  </svg>
  <figcaption>
   <div aria-live="polite" aria-atomic="true">
-   <div class="counter">Walkthrough <span id="step">01 / 04</span></div>
-   <strong id="stage">Payment confirmed</strong>
-   <div id="detail">Client A pays for revision 1 of the report.</div>
+   <div class="counter">Simulation <span id="step">01 / 04</span></div>
+   <strong id="stage">Agreement saved</strong>
+   <div id="detail">Client A saves the report fingerprint and access terms.</div>
   </div>
   <button type="button" id="next" aria-label="Show next step"><span aria-hidden="true">→</span></button>
  </figcaption>
  </figure>
 </section>
 <section id="proposal" class="block">
- <div class="side"><span>01</span> Proposal</div>
+ <div class="side"><span>01</span> Experiment</div>
  <div class="copy">
- <h2>The link expires. The buyer still has access rights.</h2>
- <p>Imagine a report the buyer can download for a week through a link that lasts ten minutes. Looking up the completed task may give them the same expired link. We propose a way to retrieve the original file from another client within that week.</p>
- <ol>
-  <li><h3>Agree on the file.</h3><p>Both agents opt in through an Agent Card extension. Before payment, the buyer checks the terms, intended recipient, retrieval window and a fingerprint of the protected file.</p></li>
-  <li><h3>Separate payment from access.</h3><p>A settled payment can still leave the buyer waiting. Report whether access is pending, ready, expired or needs intervention without changing the completed task.</p></li>
-  <li><h3>Recover the original.</h3><p>Authenticate the buyer, check the purchase and return access to the same revision. A receipt alone grants nothing. If recovery fails, explain how to seek a remedy.</p></li>
- </ol>
- <p class="note">This draft leaves payment, storage and key services up to the provider. A matching fingerprint verifies the bytes. It can’t tell you whether the report is good.</p>
+ <h2>The link lasts ten minutes. Access lasts a week.</h2>
+ <p>A JavaScript client saves the terms before payment. The seller records a simulated charge and drops the connection. An hour later, the original temporary link has expired. Can a Python client recover the same report?</p>
+ <p>Yes, in our local test. The buyer signs in again and uses a stable address saved with the agreement. The client checks the revision and hashes the downloaded file. Recovery still works after the seller removes the A2A task.</p>
+ <div class="results" aria-label="Local test results">
+  <div><strong>16/16</strong>checks passed</div>
+  <div><strong>1</strong>simulated charge</div>
+  <div><strong>0</strong>new tasks</div>
+ </div>
+ <details>
+  <summary>What did the clients reject?</summary>
+  <p>The Python client rejected a changed revision and altered file contents. The seller denied a different buyer, a different tenant and a caller without credentials. A temporary outage allowed a retry. At day seven, the buyer’s access ended.</p>
+ </details>
+ <div class="actions"><a class="button" href="https://github.com/drosi94/a2a-paid-artifact-access#reproduce-the-interrupted-purchase">Run the test ↗</a><a href="interop/results.json">View results <span aria-hidden="true">↗</span></a></div>
+ <p class="note">Two client programs, one local seller, synthetic data and a trusted, unsigned agreement. No money changes hands.</p>
  </div>
 </section>
-<section class="block">
- <div class="side"><span>02</span> Open test</div>
+<section class="block" id="draft">
+ <div class="side"><span>02</span> Proposal</div>
  <div class="copy">
- <h2>Can your client recover our report?</h2>
- <p>We’re looking for a second implementation. Let’s interrupt delivery after payment, then switch clients. The same buyer should get the same bytes with one charge. A different buyer presenting the receipt should get no access.</p>
- <p>Could existing A2A extensions cover this? Which identifiers should survive a client change?</p>
- <div class="actions"><a class="button discussion" href="https://github.com/a2aproject/A2A/issues/2646">Discuss on GitHub ↗</a><a href="proposal.md">Full draft <span aria-hidden="true">↗</span></a></div>
+ <h2>What should another client know?</h2>
+ <p>A2A already supports a file URL on an artifact. Our experiment keeps that URL stable. The open question is which terms clients need to understand across providers.</p>
+ <ol>
+  <li><h3>Save the agreement before paying.</h3><p>Identify the seller, buyer, task, artifact, revision and purchase. Save a fingerprint of the final file and the retrieval deadline. A lost payment response must never be the only place to find these terms.</p></li>
+  <li><h3>Keep a way back to the file.</h3><p>Retain the task through the agreed window or let the buyer look up the purchase separately. Authenticate the buyer again. A receipt alone grants no access.</p></li>
+  <li><h3>Check the original bytes.</h3><p>Compare the recovered file with the fingerprint agreed before payment. Keep delivery status separate from the completed task. Explain how to retry or seek a remedy.</p></li>
+ </ol>
+ <p>If existing URLs and payment terms are enough, we can document the pattern. If clients need shared fields, we can try optional artifact metadata. Can your implementation reproduce this test?</p>
+ <div class="actions"><a class="button discussion" href="https://github.com/a2aproject/A2A/discussions/2647">Join the discussion ↗</a><a href="proposal.md">Full draft <span aria-hidden="true">↗</span></a></div>
  </div>
 </section>
 </main>
