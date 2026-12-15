@@ -1,6 +1,6 @@
 # A2A extension discussion — Recovering access to a paid artifact
 
-**Proposed by AstroCode LP and StellarFirm.ai · Discussion draft**
+**Proposed by [AstroCode LP](https://astrocode.tech/) and [StellarFirm.ai](https://stellarfirm.ai/) · Discussion draft**
 
 An agent pays for a generated report. The connection drops after settlement but before the buyer receives access. The buyer reconnects through another A2A client. How can it retrieve the exact report it purchased without paying twice or asking the seller to run the task again?
 
