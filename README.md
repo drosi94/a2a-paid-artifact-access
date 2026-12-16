@@ -60,3 +60,53 @@ diff -u interop/receipt-results.json actual-receipts.json
 ```
 
 These seven receipt cases and one ciphertext control are separate from the 16 recovery scenarios. The test uses an ephemeral local AES-GCM key. It performs no settlement, wallet action, Walrus upload or Seal grant. It checks consistency against a prior commitment. The experiment does not establish who issued the record, when it was issued, whether the buyer accepted the work, or whether payment occurred. The receipt format follows [draft-zambo-aer1-26](https://datatracker.ietf.org/doc/html/draft-zambo-aer1-26). This is a focused interoperability check, with no claim of full conformance.
+
+## Does recovery hold on public testnets with a second device key?
+
+The [testnet fixture](testnet/run.mjs) repeats the interrupted purchase with the report encrypted by [Seal](https://github.com/MystenLabs/seal) and stored on [Walrus](https://github.com/MystenLabs/walrus). Client A reads the offer, saves the receipt ID and metadata hash to `buyer-anchor.json`, and only then sends the one settlement request. The seller records the charge and drops the socket. [Client B](testnet/client-b.mjs) runs in a separate process with the purchase reference, the buyer's account descriptor and its own device key. It never sees Client A's key, the file, the agreement or a settlement response.
+
+The buyer is a Sui 1-of-2 multisig address over two device keys. Each client signs as the buyer with its own key. No transaction is submitted and no funds are held. The limit: Client B's public key has to be part of the buyer address before the purchase.
+
+The [record of 16 December 2026](testnet/record/run-record.json) was written by `node testnet/run.mjs --testnet` at commit `3a6276e` against Sui Testnet, Walrus Testnet and the Seal Testnet key service.
+
+| Challenge | Observed outcome |
+| --- | --- |
+| Client B recovers with its own key and the saved anchor | Verified. Decrypted bytes match the report and the saved metadata hash. |
+| Seller swaps file and agreement, keeps the receipt ID, recomputes every hash | Receipt structure passes. The saved metadata hash catches it. |
+| Same swap, Client B has no saved hash | Accepted as `unanchored`. This is the gap the anchor closes. |
+| Client B's device key signs as its own address | Seller answers 404. The key service refuses the key. |
+| Unrelated key, or no credentials | 404 and 401 from the seller. The key service refuses the key. |
+
+Counters after the run: one settlement request, one simulated charge, no task submission. Check the committed bundle without any network access. The only trusted input is `buyer-anchor.json`.
+
+```sh
+cd testnet/record
+sha256sum -c SHA256SUMS
+python3 -I verify.py
+```
+
+`verify.py` re-evaluates both receipts and both recovered files against the anchor, and also expects a truncated copy of the report to fail. Pass `--reference /path/to/conformance.py` to add the pinned AER-1 kit 1.6.2 runner's structure check. To produce a bundle of your own:
+
+```sh
+(cd testnet && npm ci)
+node testnet/run.mjs            # offline, with stand-ins for Walrus and Seal
+node testnet/run.mjs --testnet  # the public testnets
+```
+
+The offline mode replaces Walrus and the key service with [loopback stand-ins](testnet/standins.mjs) and is what GitHub Actions runs. The testnet mode needs no wallet: the public Walrus publisher stores the two small blobs for one epoch, so their URLs expire and the bundle keeps the ciphertext. Each run uses fresh keys, so receipt IDs and hashes differ between runs.
+
+What this does not show. Settlement is simulated. Both clients ran on one machine. The seller is the loopback fixture, and the record is unsigned. The Seal policy is Mysten's public [owner-only demo package](https://github.com/MystenLabs/sui-move-bootcamp), with a threshold of one. As above, the experiment does not establish who issued the receipt or whether the buyer accepted the work.
+
+### With an x402 payment
+
+`--payment x402` replaces the simulated charge with an x402 v2 `exact` payment over EIP-3009. The file path does not change. The agreement gains a `payment` object naming the network, asset, amount, payee and the buyer's EVM payer address, so the metadata hash that Client A saves before paying commits to both the Sui recipient and the EVM payer. Client A signs the transfer authorization with the nonce set to that 32-byte metadata hash.
+
+Client B then needs nothing from the seller to find the payment. It asks the chain whether its own payer address used the nonce that the presented receipt implies. For the original receipt it finds the transfer. For the swapped receipt it finds nothing and reports `payment-unbound`, even without a saved hash.
+
+```sh
+node testnet/run.mjs --payment x402   # offline, with a stand-in facilitator and chain
+```
+
+Only the offline mode has been run so far. On testnet the payment settles in test USDC on Base Sepolia through a public facilitator. Run `node testnet/payer.mjs` to create a payer key file and print its address, fund that address from the [Circle faucet](https://faucet.circle.com), then run `node testnet/run.mjs --testnet --payment x402` at a terminal. The run stops after the anchor is saved and continues only when you type `PAY`. Afterwards `python3 -I verify.py --rpc https://sepolia.base.org` in the bundle checks the recorded transaction on chain.
+
+Limits of this option: the agreement asserts the link between the EVM payer and the Sui recipient, and neither key signs for the other. Using the metadata hash as the nonce is a convention of this fixture. The scheme lets the client choose the nonce, but a payment client that picks its own cannot follow it.
