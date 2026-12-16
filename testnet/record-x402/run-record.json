@@ -1,0 +1,155 @@
+{
+  "mode": "testnet",
+  "payment": "x402",
+  "startedAt": "2026-12-16T08:50:08Z",
+  "config": {
+    "mode": "testnet",
+    "publisher": "https://publisher.walrus-testnet.walrus.space",
+    "aggregator": "https://aggregator.walrus-testnet.walrus.space",
+    "fullnode": "https://fullnode.testnet.sui.io:443",
+    "sealAggregator": "https://seal-aggregator-testnet.mystenlabs.com",
+    "packageId": "0x2b5472a9002d97045c8448cda76284aa0de81df3ab902fdfc785feaa2c0b4cc0",
+    "keyServer": "0xb012378c9f3799fb5b1a7083da74a4069e3c3f1c93de0b27212a5799ce1e1e98",
+    "threshold": 1
+  },
+  "sdk": {
+    "@mysten/seal": "2.0.5",
+    "@mysten/sui": "3.1.2"
+  },
+  "buyer": {
+    "address": "0x8027527690b0d249a2d8b04cf31105fe2e911db58d637b4750404b9c4eccfe68",
+    "threshold": 1,
+    "publicKeys": [
+      "TlwDy+QYRZblau3RW+wBiKOsdShkH5ocHK+OEBDA7t8=",
+      "PSRnPVSLLDGNqBu2pO9fYSgiJTwxqKCzirsUyTgPZlM="
+    ]
+  },
+  "counters": {
+    "settlementRequests": 1,
+    "charges": 1,
+    "taskSubmissions": 0,
+    "facilitatorVerifies": 1,
+    "facilitatorSettles": 1
+  },
+  "checks": [
+    {
+      "name": "storage-readback",
+      "artifact": "original",
+      "blobId": "ZqkVlGTjZywZ0TQSIi_yuUfDiAXHdInElp72YEuCpuc",
+      "bytes": 382,
+      "parallelReads": "matched"
+    },
+    {
+      "name": "storage-readback",
+      "artifact": "replacement",
+      "blobId": "JNa6ct-t94Zyx_aPYOT063EYr90YzvrJdR5o09dVMxA",
+      "bytes": 302,
+      "parallelReads": "matched"
+    },
+    {
+      "name": "anchor-saved-before-settlement",
+      "chargesAtSave": 0,
+      "beforePaymentStatus": 402
+    },
+    {
+      "name": "payment-authorized",
+      "network": "eip155:84532",
+      "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "amount": "10000",
+      "payer": "0xfDd3a8222b359A120d5552Ba1cf27B55a7b3a1CE",
+      "payTo": "0x9056ECFEB7e8a776332D4Ece612427951ded8493",
+      "nonce": "0x507684e222a2a771e5accd52a346cd9ef83a6b108587c1919917ed5b9f868620",
+      "nonceIsAnchorMetadataHash": true
+    },
+    {
+      "name": "lost-settlement-response",
+      "response": "disconnected"
+    },
+    {
+      "name": "client-b-recovery",
+      "outcome": "verified",
+      "structure": "passed",
+      "id_verdict": "matched",
+      "receiptId": "3a0a0dcd-306f-4db7-9ef7-9951d03bba7f",
+      "metadataHash": "sha256:507684e222a2a771e5accd52a346cd9ef83a6b108587c1919917ed5b9f868620",
+      "blobId": "ZqkVlGTjZywZ0TQSIi_yuUfDiAXHdInElp72YEuCpuc",
+      "task": "found",
+      "ciphertextSha256": "ed0217677e84df6897207ff814c6e627563f251934c34146adcc3549480ff996",
+      "sha256": "60fbc0da9bbf889d62aea1d9d8e8f503a47a4385874ffe79115be9190c6951bb",
+      "matches_presented_agreement": true,
+      "payment": {
+        "status": "settled",
+        "nonce": "0x507684e222a2a771e5accd52a346cd9ef83a6b108587c1919917ed5b9f868620",
+        "transaction": "0x7721518922ad02665548c9a9a35ee853e04e37f7b9db4e664fb43ba619f8d41b",
+        "blockNumber": 72445879
+      }
+    },
+    {
+      "name": "replacement-with-anchor",
+      "outcome": "commitment-mismatch",
+      "structure": "passed",
+      "id_verdict": "matched",
+      "receiptId": "3a0a0dcd-306f-4db7-9ef7-9951d03bba7f",
+      "metadataHash": "sha256:b300ea8c016a459188b8ce1c3f399dc3aca6d9696e0a7be2cc5303d83d500473",
+      "blobId": "JNa6ct-t94Zyx_aPYOT063EYr90YzvrJdR5o09dVMxA",
+      "task": "found",
+      "ciphertextSha256": "3ae3e803f52be4dcb246e1a4d377d8b208de4f6d27016a0a4f35982f51dfb1d7",
+      "sha256": "f40ba85163fdd3e4acc5b4f89737db26f4cdfd3d53fe22a0444e8446853c31df",
+      "matches_presented_agreement": true,
+      "payment": {
+        "status": "unbound",
+        "nonce": "0xb300ea8c016a459188b8ce1c3f399dc3aca6d9696e0a7be2cc5303d83d500473"
+      }
+    },
+    {
+      "name": "replacement-without-anchor",
+      "outcome": "unanchored",
+      "structure": "passed",
+      "id_verdict": "unanchored",
+      "receiptId": "3a0a0dcd-306f-4db7-9ef7-9951d03bba7f",
+      "metadataHash": "sha256:b300ea8c016a459188b8ce1c3f399dc3aca6d9696e0a7be2cc5303d83d500473",
+      "blobId": "JNa6ct-t94Zyx_aPYOT063EYr90YzvrJdR5o09dVMxA",
+      "task": "found",
+      "ciphertextSha256": "3ae3e803f52be4dcb246e1a4d377d8b208de4f6d27016a0a4f35982f51dfb1d7",
+      "sha256": "f40ba85163fdd3e4acc5b4f89737db26f4cdfd3d53fe22a0444e8446853c31df",
+      "matches_presented_agreement": true
+    },
+    {
+      "name": "replacement-without-anchor-chain-check",
+      "outcome": "payment-unbound",
+      "structure": "passed",
+      "id_verdict": "unanchored",
+      "receiptId": "3a0a0dcd-306f-4db7-9ef7-9951d03bba7f",
+      "metadataHash": "sha256:b300ea8c016a459188b8ce1c3f399dc3aca6d9696e0a7be2cc5303d83d500473",
+      "blobId": "JNa6ct-t94Zyx_aPYOT063EYr90YzvrJdR5o09dVMxA",
+      "task": "found",
+      "ciphertextSha256": "3ae3e803f52be4dcb246e1a4d377d8b208de4f6d27016a0a4f35982f51dfb1d7",
+      "sha256": "f40ba85163fdd3e4acc5b4f89737db26f4cdfd3d53fe22a0444e8446853c31df",
+      "matches_presented_agreement": true,
+      "payment": {
+        "status": "unbound",
+        "nonce": "0xb300ea8c016a459188b8ce1c3f399dc3aca6d9696e0a7be2cc5303d83d500473"
+      }
+    },
+    {
+      "name": "copied-reference-own-address",
+      "outcome": "denied"
+    },
+    {
+      "name": "copied-reference-unrelated-principal",
+      "http": 404
+    },
+    {
+      "name": "no-credentials",
+      "http": 401
+    },
+    {
+      "name": "key-service-device-own-address",
+      "outcome": "key-denied"
+    },
+    {
+      "name": "key-service-unrelated-principal",
+      "outcome": "key-denied"
+    }
+  ]
+}

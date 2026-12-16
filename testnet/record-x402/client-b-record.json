@@ -1,0 +1,98 @@
+{
+  "runtime": "node v26.9.0",
+  "devicePublicKey": "PSRnPVSLLDGNqBu2pO9fYSgiJTwxqKCzirsUyTgPZlM=",
+  "buyer": "0x8027527690b0d249a2d8b04cf31105fe2e911db58d637b4750404b9c4eccfe68",
+  "given": {
+    "fields": [
+      "origin",
+      "purchaseRef",
+      "anchor",
+      "buyer",
+      "secretKey",
+      "signAs",
+      "config",
+      "payment"
+    ],
+    "anchor": {
+      "receiptId": "3a0a0dcd-306f-4db7-9ef7-9951d03bba7f",
+      "metadataHash": "sha256:507684e222a2a771e5accd52a346cd9ef83a6b108587c1919917ed5b9f868620"
+    },
+    "signAs": [
+      "buyer",
+      "self"
+    ],
+    "payment": {
+      "network": "eip155:84532",
+      "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "rpc": "https://sepolia.base.org",
+      "payer": "0xfDd3a8222b359A120d5552Ba1cf27B55a7b3a1CE"
+    }
+  },
+  "results": {
+    "client-b-recovery": {
+      "outcome": "verified",
+      "structure": "passed",
+      "id_verdict": "matched",
+      "receiptId": "3a0a0dcd-306f-4db7-9ef7-9951d03bba7f",
+      "metadataHash": "sha256:507684e222a2a771e5accd52a346cd9ef83a6b108587c1919917ed5b9f868620",
+      "blobId": "ZqkVlGTjZywZ0TQSIi_yuUfDiAXHdInElp72YEuCpuc",
+      "task": "found",
+      "ciphertextSha256": "ed0217677e84df6897207ff814c6e627563f251934c34146adcc3549480ff996",
+      "sha256": "60fbc0da9bbf889d62aea1d9d8e8f503a47a4385874ffe79115be9190c6951bb",
+      "matches_presented_agreement": true,
+      "payment": {
+        "status": "settled",
+        "nonce": "0x507684e222a2a771e5accd52a346cd9ef83a6b108587c1919917ed5b9f868620",
+        "transaction": "0x7721518922ad02665548c9a9a35ee853e04e37f7b9db4e664fb43ba619f8d41b",
+        "blockNumber": 72445879
+      }
+    },
+    "replacement-with-anchor": {
+      "outcome": "commitment-mismatch",
+      "structure": "passed",
+      "id_verdict": "matched",
+      "receiptId": "3a0a0dcd-306f-4db7-9ef7-9951d03bba7f",
+      "metadataHash": "sha256:b300ea8c016a459188b8ce1c3f399dc3aca6d9696e0a7be2cc5303d83d500473",
+      "blobId": "JNa6ct-t94Zyx_aPYOT063EYr90YzvrJdR5o09dVMxA",
+      "task": "found",
+      "ciphertextSha256": "3ae3e803f52be4dcb246e1a4d377d8b208de4f6d27016a0a4f35982f51dfb1d7",
+      "sha256": "f40ba85163fdd3e4acc5b4f89737db26f4cdfd3d53fe22a0444e8446853c31df",
+      "matches_presented_agreement": true,
+      "payment": {
+        "status": "unbound",
+        "nonce": "0xb300ea8c016a459188b8ce1c3f399dc3aca6d9696e0a7be2cc5303d83d500473"
+      }
+    },
+    "replacement-without-anchor": {
+      "outcome": "unanchored",
+      "structure": "passed",
+      "id_verdict": "unanchored",
+      "receiptId": "3a0a0dcd-306f-4db7-9ef7-9951d03bba7f",
+      "metadataHash": "sha256:b300ea8c016a459188b8ce1c3f399dc3aca6d9696e0a7be2cc5303d83d500473",
+      "blobId": "JNa6ct-t94Zyx_aPYOT063EYr90YzvrJdR5o09dVMxA",
+      "task": "found",
+      "ciphertextSha256": "3ae3e803f52be4dcb246e1a4d377d8b208de4f6d27016a0a4f35982f51dfb1d7",
+      "sha256": "f40ba85163fdd3e4acc5b4f89737db26f4cdfd3d53fe22a0444e8446853c31df",
+      "matches_presented_agreement": true
+    },
+    "replacement-without-anchor-chain-check": {
+      "outcome": "payment-unbound",
+      "structure": "passed",
+      "id_verdict": "unanchored",
+      "receiptId": "3a0a0dcd-306f-4db7-9ef7-9951d03bba7f",
+      "metadataHash": "sha256:b300ea8c016a459188b8ce1c3f399dc3aca6d9696e0a7be2cc5303d83d500473",
+      "blobId": "JNa6ct-t94Zyx_aPYOT063EYr90YzvrJdR5o09dVMxA",
+      "task": "found",
+      "ciphertextSha256": "3ae3e803f52be4dcb246e1a4d377d8b208de4f6d27016a0a4f35982f51dfb1d7",
+      "sha256": "f40ba85163fdd3e4acc5b4f89737db26f4cdfd3d53fe22a0444e8446853c31df",
+      "matches_presented_agreement": true,
+      "payment": {
+        "status": "unbound",
+        "nonce": "0xb300ea8c016a459188b8ce1c3f399dc3aca6d9696e0a7be2cc5303d83d500473"
+      }
+    },
+    "copied-reference-own-address": {
+      "outcome": "denied"
+    }
+  }
+}

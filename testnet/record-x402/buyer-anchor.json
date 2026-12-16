@@ -1,0 +1,23 @@
+{
+  "receiptId": "3a0a0dcd-306f-4db7-9ef7-9951d03bba7f",
+  "metadataHash": "sha256:507684e222a2a771e5accd52a346cd9ef83a6b108587c1919917ed5b9f868620",
+  "purchaseRef": "purchase-42",
+  "provider": "example-seller",
+  "recipient": "0x8027527690b0d249a2d8b04cf31105fe2e911db58d637b4750404b9c4eccfe68",
+  "payer": "0xfDd3a8222b359A120d5552Ba1cf27B55a7b3a1CE",
+  "payment": {
+    "protocol": "x402",
+    "x402Version": 2,
+    "scheme": "exact",
+    "network": "eip155:84532",
+    "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+    "amount": "10000",
+    "payTo": "0x9056ECFEB7e8a776332D4Ece612427951ded8493",
+    "payer": "0xfDd3a8222b359A120d5552Ba1cf27B55a7b3a1CE",
+    "assetTransferMethod": "eip3009",
+    "nonce": "receipt-metadata-hash"
+  },
+  "savedBeforeSettlement": true,
+  "chargesAtSave": 0,
+  "savedAt": "2026-12-16T08:50:35Z"
+}
