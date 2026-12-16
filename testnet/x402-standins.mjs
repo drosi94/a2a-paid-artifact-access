@@ -7,7 +7,7 @@ import {
 } from 'viem';
 import { CHAINS, abi, same, typedData } from './payment.mjs';
 
-const FACILITATOR = '0x' + 'fa'.repeat(20);
+const FACILITATOR = '0x' + 'fa'.repeat(20); // lower case, so it keys `native`
 const sha = text => '0x' + createHash('sha256').update(text).digest('hex');
 
 async function readJson(req) {
@@ -22,6 +22,7 @@ async function readJson(req) {
 export function x402Standins({ payer }) {
   const { network, chainId, asset } = CHAINS.offline;
   const balances = new Map([[payer.toLowerCase(), 1_000_000n]]); // 1.00 test USDC
+  const native = new Map([[FACILITATOR, 10n ** 18n]]); // 1 ETH for the facilitator's gas
   const used = new Set(), logs = [], receipts = new Map();
   let block = 100n;
   const key = (authorizer, nonce) => `${authorizer}:${nonce}`.toLowerCase();
@@ -80,6 +81,8 @@ export function x402Standins({ payer }) {
   function chain({ method, params }) {
     if (method === 'eth_chainId') return toHex(chainId);
     if (method === 'eth_blockNumber') return toHex(block);
+    if (method === 'eth_gasPrice') return toHex(1_000_000_000n);
+    if (method === 'eth_getBalance') return toHex(native.get(params[0].toLowerCase()) ?? 0n);
     if (method === 'eth_getTransactionReceipt') return receipts.get(params[0]) ?? null;
     if (method === 'eth_call') {
       const [{ to, data, input }] = params;

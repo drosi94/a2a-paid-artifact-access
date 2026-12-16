@@ -128,7 +128,11 @@ try {
   if (x402) {
     // The person sees the saved anchor first. There is no way around this on testnet.
     if (testnet) await confirm({ anchorPath: resolve(dir, 'buyer-anchor.json'), payer: pay.payer, payTo: pay.payTo, amount: AMOUNT });
-    const authorized = await payX402(origin, { ...clientA, account: payer }, anchor);
+    const authorized = await payX402(origin, { ...clientA, account: payer }, anchor).catch(async error => {
+      if (!error.refused) throw error;
+      await seller.close();
+      usage(`${error.message}. The seller recorded no payment; the anchor stays at ${resolve(dir, 'buyer-anchor.json')} and a new run makes a new receipt ID and hash.`);
+    });
     settled = true;
     assert.equal(authorized.nonce, '0x' + anchor.metadataHash.slice('sha256:'.length));
     record('payment-authorized', { ...authorized, nonceIsAnchorMetadataHash: true });

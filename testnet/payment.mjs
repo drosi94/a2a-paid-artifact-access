@@ -73,6 +73,8 @@ export function chainReads({ rpc, asset, testnet }) {
   const read = (functionName, args) => client.readContract({ address: asset, abi, functionName, args });
   return {
     balanceOf: account => read('balanceOf', [account]),
+    nativeBalance: address => client.getBalance({ address }),
+    gasPrice: () => client.getGasPrice(),
     // A public RPC can lag a block behind the facilitator, so on testnet a false answer is asked again.
     async authorizationState(authorizer, nonce) {
       for (let attempt = 1; ; attempt++) {

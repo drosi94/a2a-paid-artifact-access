@@ -66,7 +66,7 @@ export async function payX402(origin, { signer, address, account }, anchor) {
     .catch(error => { if (dropped(error)) return null; throw error; });
   if (answered) {
     const header = answered.headers.get('payment-required');
-    throw new Error(`Payment refused: HTTP ${answered.status}${header ? ' ' + unb64(header).error : ''}`);
+    throw Object.assign(new Error(`Payment refused: HTTP ${answered.status}${header ? ' ' + unb64(header).error : ''}`), { refused: true });
   }
   return { network: accepted.network, asset: accepted.asset, amount: accepted.amount, payer: account.address, payTo: accepted.payTo, nonce };
 }

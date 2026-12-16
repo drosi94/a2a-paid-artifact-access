@@ -76,20 +76,34 @@ export async function start({ testnet, address, original, replacement, payment }
       same(auth.from, pay.payer) && same(auth.to, pay.payTo) && auth.value === AMOUNT &&
       same(auth.nonce, nonceOf(deliveries.original.receipt));
     if (!fits) return required(res, 'invalid_payload');
+    // Says what the facilitator answered. A /settle that got no answer may still have been broadcast.
+    const first = text => String(text).split('\n')[0].slice(0, 300);
     const ask = async (step, counter) => {
       state[counter]++;
-      const reply = await fetch(`${pay.facilitator}/${step}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(60_000),
-        body: JSON.stringify({ x402Version: 2, paymentPayload, paymentRequirements })
-      });
-      return reply.json();
+      let reply, body;
+      try {
+        reply = await fetch(`${pay.facilitator}/${step}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(60_000),
+          body: JSON.stringify({ x402Version: 2, paymentPayload, paymentRequirements })
+        });
+        body = reply.ok ? await reply.json().catch(() => null) : null;
+      } catch (error) {
+        return step === 'settle' ? 'settle: no answer from the facilitator, the payment may still settle'
+          : `verify: facilitator unreachable (${first(error.cause?.code ?? error.name)})`;
+      }
+      return body && typeof body === 'object' ? body : `${step}: facilitator answered HTTP ${reply.status}`;
     };
     const verified = await ask('verify', 'facilitatorVerifies');
-    if (!verified.isValid) return required(res, verified.invalidReason ?? 'invalid_payment');
+    if (typeof verified === 'string') return required(res, verified);
+    if (!verified.isValid) {
+      const { invalidReason = 'invalid_payment', invalidMessage } = verified;
+      return required(res, `verify: ${first(invalidReason)}${invalidMessage ? ': ' + first(invalidMessage) : ''}`);
+    }
     const settled = await ask('settle', 'facilitatorSettles');
+    if (typeof settled === 'string') return required(res, settled);
     if (!settled.success) {
-      const reason = settled.errorReason ?? 'settlement_failed';
-      return required(res, settled.transaction ? `${reason} (transaction ${settled.transaction})` : reason);
+      const { errorReason = 'settlement_failed', errorMessage, transaction } = settled;
+      return required(res, `settle: ${first(errorReason)}${errorMessage ? ': ' + first(errorMessage) : ''}${transaction ? ` (transaction ${first(transaction)})` : ''}`);
     }
     state.charges++;
     state.settleResponse = settled;
