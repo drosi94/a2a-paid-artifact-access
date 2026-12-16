@@ -1,0 +1,14 @@
+{
+  "original": {
+    "blobId": "xn5SF6fswA2VcnbhGdR_I0H8gP5oLPQsbq5DwcQC6Ck",
+    "url": "https://aggregator.walrus-testnet.walrus.space/v1/blobs/xn5SF6fswA2VcnbhGdR_I0H8gP5oLPQsbq5DwcQC6Ck",
+    "ciphertextSha256": "408c245485f4794159af6d36706993f39d1ab41141066a13c5640676530e442f",
+    "ciphertextBytes": 382
+  },
+  "replacement": {
+    "blobId": "QKBgsZvNYJuVVlQ_USSBjGpKk6Y0lZkP1IlJf-His4A",
+    "url": "https://aggregator.walrus-testnet.walrus.space/v1/blobs/QKBgsZvNYJuVVlQ_USSBjGpKk6Y0lZkP1IlJf-His4A",
+    "ciphertextSha256": "7cacd114aa14171a0b57b3e0d0e157927b6c996a55680e12200b7d3d989d2e0e",
+    "ciphertextBytes": 302
+  }
+}
