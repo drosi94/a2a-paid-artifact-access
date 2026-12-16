@@ -249,6 +249,18 @@ try {
     assert.equal(JSON.parse(stdout).results.payment.onchain, 'confirmed');
   }
   process.stdout.write(files.get('run-record.json'));
+} catch (error) {
+  // A paid run that fails later must still leave the transaction hash on disk. Not part of SHA256SUMS; no key in it.
+  if (x402 && state.settleResponse) {
+    const name = 'settled-but-incomplete.json';
+    await mkdir(dir, { recursive: true });
+    await writeFile(resolve(dir, name), json({
+      note: 'The payment settled but the run did not finish: this is not a complete bundle.',
+      error: String(error?.message ?? error).split('\n')[0], anchor, settleResponse: state.settleResponse
+    }));
+    process.stderr.write(`Payment settled but the run failed: see ${resolve(dir, name)}\n`);
+  }
+  throw error;
 } finally {
   await seller.close();
 }

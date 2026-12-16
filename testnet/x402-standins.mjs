@@ -67,6 +67,7 @@ export function x402Standins({ payer }) {
       }
     ];
     logs.push(...entries);
+    block += 250n; // the chain moves on: the settlement is not in the newest window of a client's search
     receipts.set(transaction, {
       transactionHash: transaction, transactionIndex: '0x0', blockHash: base.blockHash, blockNumber, from: FACILITATOR, to: asset,
       status: '0x1', type: '0x2', gasUsed: '0x5208', cumulativeGasUsed: '0x5208', effectiveGasPrice: '0x1',
@@ -89,6 +90,8 @@ export function x402Standins({ payer }) {
     }
     if (method === 'eth_getLogs') {
       const [{ address, topics = [], fromBlock, toBlock }] = params;
+      // The tightest cap seen on public RPCs.
+      if (at(toBlock) - at(fromBlock) > 99n) throw Object.assign(new Error('eth_getLogs is limited to a 100 range'), { code: -32614 });
       return logs.filter(log => [address].flat().some(a => same(log.address, a)) &&
         BigInt(log.blockNumber) >= at(fromBlock) && BigInt(log.blockNumber) <= at(toBlock) &&
         topics.every((topic, i) => topic === null || same(log.topics[i], topic)));

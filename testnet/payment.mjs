@@ -82,22 +82,34 @@ export function chainReads({ rpc, asset, testnet }) {
       }
     },
     // AuthorizationUsed by both topics, then the transaction, then the asset's Transfer logs in it.
-    // Public RPCs cap the range of getLogs, so the search walks back in 500-block windows, 5000 at most.
+    // Public RPCs cap the range of getLogs (seen: 200 on sepolia.base.org, 100 elsewhere), so the search walks back
+    // in windows of 100 blocks, 5000 blocks at most. Windows touch without overlap; none starts below `end`.
+    // A load-balanced RPC can answer from a node a block or two behind, so on testnet a miss or error is asked again.
     async findSettlement(authorizer, nonce) {
-      const latest = await client.getBlockNumber(), end = latest > 5000n ? latest - 5000n : 0n;
-      for (let to = latest; to >= end; to -= 500n) {
-        const from = to - 499n > end ? to - 499n : end;
-        const [log] = await client.getLogs({
-          address: asset, event: getAbiItem({ abi, name: 'AuthorizationUsed' }), args: { authorizer, nonce },
-          fromBlock: from, toBlock: to
-        });
-        if (!log) continue;
-        const receipt = await client.getTransactionReceipt({ hash: log.transactionHash });
-        const transfers = parseEventLogs({ abi, eventName: 'Transfer', logs: receipt.logs })
-          .filter(entry => same(entry.address, asset)).map(entry => entry.args);
-        return { transaction: receipt.transactionHash, blockNumber: Number(receipt.blockNumber), status: receipt.status, transfers };
+      const search = async () => {
+        const latest = await client.getBlockNumber({ cacheTime: 0 }), end = latest > 4999n ? latest - 4999n : 0n;
+        for (let to = latest, from; to >= end; to = from - 1n) {
+          from = to - 99n > end ? to - 99n : end;
+          const [log] = await client.getLogs({
+            address: asset, event: getAbiItem({ abi, name: 'AuthorizationUsed' }), args: { authorizer, nonce },
+            fromBlock: from, toBlock: to
+          });
+          if (!log) continue;
+          const receipt = await client.getTransactionReceipt({ hash: log.transactionHash });
+          const transfers = parseEventLogs({ abi, eventName: 'Transfer', logs: receipt.logs })
+            .filter(entry => same(entry.address, asset)).map(entry => entry.args);
+          return { transaction: receipt.transactionHash, blockNumber: Number(receipt.blockNumber), status: receipt.status, transfers };
+        }
+        return null;
+      };
+      for (let attempt = 1; ; attempt++) {
+        if (!testnet) return search();
+        let found, failure;
+        try { found = await search(); } catch (error) { failure = error; }
+        if (found) return found;
+        if (attempt === 3) { if (failure) throw failure; return null; }
+        await wait(2000);
       }
-      return null;
     }
   };
 }
