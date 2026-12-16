@@ -3,13 +3,13 @@ import { isValidPersonalMessageSignature } from '@mysten/sui/verify';
 
 const message = (method, path, time) => `${method} ${path} ${time}`;
 
-export async function signedFetch(origin, { signer, address, method = 'GET', path, body }) {
+export async function signedFetch(origin, { signer, address, method = 'GET', path, body, headers }) {
   const time = new Date().toISOString().slice(0, 19) + 'Z';
   const { signature } = await signer.signPersonalMessage(new TextEncoder().encode(message(method, path, time)));
   return fetch(origin + path, {
     method, body, redirect: 'error', signal: AbortSignal.timeout(30_000),
     headers: {
-      'X-Sui-Address': address, 'X-Sui-Time': time, 'X-Sui-Signature': signature,
+      ...headers, 'X-Sui-Address': address, 'X-Sui-Time': time, 'X-Sui-Signature': signature,
       ...(body && { 'Content-Type': 'application/json', 'A2A-Version': '1.0' })
     }
   });

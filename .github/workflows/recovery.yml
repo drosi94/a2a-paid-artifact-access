@@ -47,3 +47,10 @@ jobs:
         run: |
           sha256sum -c SHA256SUMS
           python3 -I verify.py
+      - name: Run the offline fixture with an x402 payment
+        run: node testnet/run.mjs --payment x402 --out "$RUNNER_TEMP/bundle-x402"
+      - name: Check the x402 bundle on its own
+        working-directory: ${{ runner.temp }}/bundle-x402
+        run: |
+          sha256sum -c SHA256SUMS
+          python3 -I verify.py

@@ -1,12 +1,27 @@
 // Client B, run as `node testnet/client-b.mjs`: one JSON object on stdin, one on stdout.
 // It has its own device key. It never sees key A, the file, the agreement or the settlement response.
+// With `payment` ({ network, asset, rpc, payer }) it also asks the chain, knowing only the payer ADDRESS.
 import { Ed25519Keypair, Ed25519PublicKey } from '@mysten/sui/keypairs/ed25519';
 import { MultiSigPublicKey } from '@mysten/sui/multisig';
 import { signedFetch } from './auth.mjs';
+import { chainReads, nonceOf, same } from './payment.mjs';
 import { check, sha256 } from './receipt.mjs';
 import { makeTransport } from './transport.mjs';
 
-async function recover({ origin, purchaseRef, anchor, buyer, secretKey, signAs, config }) {
+// What the chain says, from the payer address and the nonce the presented receipt implies. The seller is not asked.
+async function chainCheck(agreement, receipt, { network, asset, rpc, payer }, testnet) {
+  const terms = agreement.payment, nonce = nonceOf(receipt), result = { status: 'terms-mismatch', nonce };
+  if (!terms || terms.network !== network || !same(terms.asset, asset) || !same(terms.payer, payer)) return result;
+  const reads = chainReads({ rpc, asset, testnet });
+  if (!await reads.authorizationState(payer, nonce)) return { ...result, status: 'unbound' };
+  const found = await reads.findSettlement(payer, nonce);
+  if (!found) return result;
+  const paid = found.status === 'success' && found.transfers.some(t =>
+    same(t.from, payer) && same(t.to, terms.payTo) && t.value === BigInt(terms.amount));
+  return { ...result, status: paid ? 'settled' : 'terms-mismatch', transaction: found.transaction, blockNumber: found.blockNumber };
+}
+
+async function recover({ origin, purchaseRef, anchor, buyer, secretKey, signAs, config, payment }) {
   const transport = makeTransport(config);
   const device = Ed25519Keypair.fromSecretKey(secretKey);
   const multisig = MultiSigPublicKey.fromPublicKeys({
@@ -68,9 +83,12 @@ async function recover({ origin, purchaseRef, anchor, buyer, secretKey, signAs, 
   // Kept even on a mismatch: the bundle needs the replacement bytes as evidence.
   out.recovered = plaintext.toString('base64');
 
+  if (payment) out.payment = await chainCheck(agreement, receipt, payment, config.mode === 'testnet');
+
   if (out.id_verdict === 'mismatched') return done('wrong-id');
   if (anchor && receipt.metadata_hash !== anchor.metadataHash) return done('commitment-mismatch');
   if (!out.matches_presented_agreement) return done('digest-mismatch');
+  if (out.payment && out.payment.status !== 'settled') return done(out.payment.status === 'unbound' ? 'payment-unbound' : 'payment-mismatch');
   return done(anchor ? 'verified' : 'unanchored');
 }
 

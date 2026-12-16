@@ -3,10 +3,12 @@ import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { authenticate } from './auth.mjs';
 import { receipt, serialise, sha256 } from './receipt.mjs';
 import { TESTNET, identityOf, makeTransport, offline } from './transport.mjs';
 import { standins } from './standins.mjs';
+import { AMOUNT, agreementPayment, b64, chainFor, nonceOf, requirements, same, unb64 } from './payment.mjs';
 
 const terms = JSON.parse(readFileSync(new URL('../interop/agreement.json', import.meta.url), 'utf8'));
 
@@ -21,7 +23,7 @@ async function readJson(req) {
 }
 
 // Encrypt for the buyer, store, read back twice in parallel, then build the agreement and receipt.
-async function deliver(transport, address, plaintext, { createdAt, id, config }) {
+async function deliver(transport, address, plaintext, { createdAt, id, config, pay }) {
   const ciphertext = await transport.encrypt(address, plaintext);
   const blobId = await transport.store(ciphertext);
   const [first, second] = await Promise.all([transport.read(blobId), transport.read(blobId)]);
@@ -37,7 +39,8 @@ async function deliver(transport, address, plaintext, { createdAt, id, config })
       ciphertextBytes: ciphertext.length, encryption: testnet ? 'seal-testnet' : 'seal-standin',
       packageId: config.packageId ?? 'standin', policy: 'private_seal', identity: identityOf(address),
       threshold: config.threshold
-    }
+    },
+    ...(pay && { payment: agreementPayment(pay) })
   };
   return {
     agreement, receipt: receipt(serialise(agreement), id, createdAt), readback: first,
@@ -46,10 +49,53 @@ async function deliver(transport, address, plaintext, { createdAt, id, config })
   };
 }
 
-export async function start({ testnet, address, original, replacement }) {
-  const state = { charges: 0, settlementRequests: 0, taskSubmissions: 0, substituted: false };
-  const stand = testnet ? null : standins();
-  let transport, deliveries;
+// `payment` ({ payer, payTo, rpc?, facilitator? }) switches the paid step from POST /settle to x402.
+export async function start({ testnet, address, original, replacement, payment }) {
+  const state = {
+    charges: 0, settlementRequests: 0, taskSubmissions: 0, substituted: false,
+    ...(payment && { facilitatorVerifies: 0, facilitatorSettles: 0, settleResponse: null })
+  };
+  const stand = testnet ? null : standins(payment && { payer: payment.payer });
+  let transport, deliveries, origin, pay;
+
+  // x402 over HTTP: 402 with the requirements, then the signed authorization in PAYMENT-SIGNATURE.
+  function required(res, error) {
+    const resource = { url: origin + '/purchases/' + terms.purchaseRef, mimeType: 'application/json' };
+    res.writeHead(402, { 'PAYMENT-REQUIRED': b64({ x402Version: 2, error, resource, accepts: [requirements(pay)] }) }).end();
+  }
+
+  async function paywall(req, res) {
+    const header = req.headers['payment-signature'];
+    if (!header) return required(res, 'PAYMENT-SIGNATURE header is required');
+    state.settlementRequests++;
+    const paymentRequirements = requirements(pay);
+    let paymentPayload, auth;
+    try { paymentPayload = unb64(header); auth = paymentPayload.payload.authorization; } catch { return res.writeHead(400).end(); }
+    // The nonce must be the ORIGINAL receipt's metadata hash, even if a replacement is being served.
+    const fits = paymentPayload.x402Version === 2 && isDeepStrictEqual(paymentPayload.accepted, paymentRequirements) &&
+      same(auth.from, pay.payer) && same(auth.to, pay.payTo) && auth.value === AMOUNT &&
+      same(auth.nonce, nonceOf(deliveries.original.receipt));
+    if (!fits) return required(res, 'invalid_payload');
+    const ask = async (step, counter) => {
+      state[counter]++;
+      const reply = await fetch(`${pay.facilitator}/${step}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(60_000),
+        body: JSON.stringify({ x402Version: 2, paymentPayload, paymentRequirements })
+      });
+      return reply.json();
+    };
+    const verified = await ask('verify', 'facilitatorVerifies');
+    if (!verified.isValid) return required(res, verified.invalidReason ?? 'invalid_payment');
+    const settled = await ask('settle', 'facilitatorSettles');
+    if (!settled.success) {
+      const reason = settled.errorReason ?? 'settlement_failed';
+      return required(res, settled.transaction ? `${reason} (transaction ${settled.transaction})` : reason);
+    }
+    state.charges++;
+    state.settleResponse = settled;
+    // Simulate losing the response after the only charge has been recorded.
+    res.destroy();
+  }
 
   async function handle(req, res) {
     const status = code => res.writeHead(code).end();
@@ -85,7 +131,7 @@ export async function start({ testnet, address, original, replacement }) {
       });
     }
     if (route === 'GET /offer') return json({ receipt: deliveries.original.receipt });
-    if (route === 'POST /settle') {
+    if (route === 'POST /settle' && !pay) {
       state.settlementRequests++;
       if ((await readJson(req))?.purchaseRef !== terms.purchaseRef) return status(404);
       if (state.charges) return json({ purchaseRef: terms.purchaseRef, settled: true });
@@ -94,6 +140,7 @@ export async function start({ testnet, address, original, replacement }) {
       return res.destroy();
     }
     if (route === 'GET /purchases/' + terms.purchaseRef) {
+      if (pay && !state.charges) return paywall(req, res);
       return state.charges ? json({ receipt: current.receipt }) : status(403);
     }
     return status(404);
@@ -106,13 +153,14 @@ export async function start({ testnet, address, original, replacement }) {
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  const origin = 'http://127.0.0.1:' + server.address().port;
+  origin = 'http://127.0.0.1:' + server.address().port;
   const config = testnet ? TESTNET : offline(origin);
   transport = makeTransport(config);
   const close = () => new Promise(resolve => server.close(resolve));
   try {
     const createdAt = new Date().toISOString().slice(0, 19) + 'Z';
-    const meta = { createdAt, id: randomUUID(), config };
+    pay = payment && { ...chainFor(testnet, origin, payment), payTo: payment.payTo, payer: payment.payer };
+    const meta = { createdAt, id: randomUUID(), config, pay };
     // The replacement keeps the receipt id and creation time. Everything it commits to changes.
     deliveries = {
       original: await deliver(transport, address, original, meta),
@@ -122,5 +170,5 @@ export async function start({ testnet, address, original, replacement }) {
     await close();
     throw error;
   }
-  return { origin, state, close, transport, config, deliveries };
+  return { origin, state, close, transport, config, deliveries, pay };
 }

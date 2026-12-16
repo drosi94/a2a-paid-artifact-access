@@ -1,8 +1,9 @@
 """Check an evidence bundle offline. The only trusted input is buyer-anchor.json.
 
-    python3 -I verify.py [bundle_dir] [--reference /path/to/conformance.py]
+    python3 -I verify.py [bundle_dir] [--reference /path/to/conformance.py] [--rpc <url>]
 
-Standard library only. Without --reference it reads nothing outside the bundle.
+Standard library only. Without --reference or --rpc it reads nothing outside the bundle.
+--rpc asks that JSON-RPC endpoint about the x402 payment, if the bundle has one.
 """
 
 import base64
@@ -10,12 +11,17 @@ import binascii
 import hashlib
 import json
 import sys
+import urllib.request
 from pathlib import Path
 
 # https://zambo.dev/aer1/corpus.json, kit 1.6.2, downloads/base/conformance.py
 RUNNER_SHA256 = "6c6470d329b0be93eaa7e36668c1ff3b379a94cde0a076434ca8b58b46a61d7c"
 TEXT = ("created_at", "id", "output_hash", "provenance_class", "receipt_schema_version",
         "canonical_bytes", "metadata_hash", "verification_status")
+# Keccak-256 hashes, hardcoded so this file needs no keccak. testnet/run.mjs recomputes them with viem.
+AUTHORIZATION_STATE_SELECTOR = "0xe94a0102"  # authorizationState(address,bytes32)
+AUTHORIZATION_USED_TOPIC = "0x98de503528ee59b575ef0c0a2576a82497bfc029a5685b209e9ec333479b10a5"  # AuthorizationUsed(address,bytes32)
+TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"  # Transfer(address,address,uint256)
 
 
 def sha256(data):
@@ -69,6 +75,59 @@ def evaluate(receipt, recovered, anchor):
             "matches_presented_agreement": matches, "outcome": outcome}
 
 
+def word(value):
+    return "0x" + value.lower().removeprefix("0x").rjust(64, "0")
+
+
+def rpc_call(url, method, params):
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
+    request = urllib.request.Request(url, body, {"Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        reply = json.load(response)
+    if "error" in reply:
+        raise ValueError(reply["error"])
+    return reply["result"]
+
+
+def onchain(rpc, terms, nonce, transaction):
+    """The recorded transaction succeeded, used this nonce, and moved the agreed amount payer -> payTo."""
+    receipt = rpc_call(rpc, "eth_getTransactionReceipt", [transaction]) or {}
+    logs = [([t.lower() for t in log["topics"]], log["data"]) for log in receipt.get("logs", [])
+            if log["address"].lower() == terms["asset"].lower()]
+    used = [AUTHORIZATION_USED_TOPIC, word(terms["payer"]), nonce.lower()]
+    moved = [TRANSFER_TOPIC, word(terms["payer"]), word(terms["payTo"])]
+    call = AUTHORIZATION_STATE_SELECTOR + word(terms["payer"])[2:] + nonce[2:]
+    state = rpc_call(rpc, "eth_call", [{"to": terms["asset"], "data": call}, "latest"])
+    return (receipt.get("status") == "0x1" and any(topics == used for topics, _ in logs)
+            and any(topics == moved and int(data, 16) == int(terms["amount"]) for topics, data in logs)
+            and int(state, 16) == 1)
+
+
+def check_payment(here, anchor, agreement, rpc):
+    """Returns (report, failures). The nonce rule: the EIP-3009 nonce is the original receipt's metadata hash."""
+    record = json.loads((here / "payment-record.json").read_bytes())
+    terms = anchor["payment"]
+    nonce = "0x" + anchor["metadataHash"].removeprefix("sha256:")
+    report = {"nonce": record["nonce"], "transaction": record["settleResponse"]["transaction"]}
+    checks = {
+        "payment: nonce is the anchored metadata hash": record["nonce"].lower() == nonce.lower(),
+        "payment: agreement payment equals the anchored one": agreement["payment"] == terms,
+        "payment: agreement names the anchored payer": terms["payer"] == anchor["payer"],
+        "payment: record repeats the anchored terms": all(record[k] == terms[k] for k in
+                                                          ("network", "asset", "amount", "payTo", "payer")),
+        "payment: settled response is a success": record["settleResponse"]["success"] is True,
+    }
+    if rpc:
+        try:
+            confirmed = onchain(rpc, terms, nonce, record["settleResponse"]["transaction"])
+        except (OSError, ValueError) as error:
+            confirmed = False
+            report["rpc_error"] = str(error)
+        report["onchain"] = "confirmed" if confirmed else "not confirmed"
+        checks["payment: chain confirms the transfer"] = confirmed
+    return report, [name for name, ok in checks.items() if not ok]
+
+
 def load_reference(path):
     # Check the exact file we will run. Never fetch or install anything.
     source = path.read_bytes()
@@ -79,12 +138,18 @@ def load_reference(path):
     return scope["check"]
 
 
+def option(argv, name):
+    if name not in argv:
+        return None
+    at = argv.index(name)
+    value = argv[at + 1]
+    del argv[at:at + 2]
+    return value
+
+
 def main(argv):
-    reference = None
-    if "--reference" in argv:
-        at = argv.index("--reference")
-        reference = Path(argv[at + 1])
-        del argv[at:at + 2]
+    reference, rpc = option(argv, "--reference"), option(argv, "--rpc")
+    reference = Path(reference) if reference else None
     here = Path(argv[0]) if argv else Path(__file__).resolve().parent
 
     def read(name):
@@ -126,6 +191,10 @@ def main(argv):
     expect("replacement without anchor is unanchored", swapped["without_anchor"] == "unanchored")
     results["truncated"] = evaluate(receipts["original"], recovered["original"][:-1], anchor)
     expect("truncation digest-mismatch", results["truncated"]["outcome"] == "digest-mismatch")
+
+    if "payment" in anchor:
+        results["payment"], failed = check_payment(here, anchor, agreements["original"], rpc)
+        failures += failed
 
     if reference:
         try:

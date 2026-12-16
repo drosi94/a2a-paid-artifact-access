@@ -4,6 +4,7 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
 import { isValidPersonalMessageSignature } from '@mysten/sui/verify';
 import { bcs } from '@mysten/sui/bcs';
+import { x402Standins } from './x402-standins.mjs';
 
 export const keyRequest = identity => 'seal-standin key for ' + identity;
 
@@ -30,14 +31,17 @@ async function body(req) {
   return Buffer.concat(parts);
 }
 
-export function standins() {
-  const master = randomBytes(32), blobs = new Map();
+// `payment` ({ payer }) adds the x402 facilitator and chain stand-ins.
+export function standins(payment) {
+  const master = randomBytes(32), blobs = new Map(), x402 = payment && x402Standins(payment);
   const keyFor = identity => createHmac('sha256', master).update(identity).digest();
 
   // Resolves true when the request belonged to a stand-in route.
   return async function handle(req, res) {
     const url = new URL(req.url, 'http://standin');
     const json = (code, value) => res.writeHead(code, { 'Content-Type': 'application/json' }).end(JSON.stringify(value));
+
+    if (x402 && await x402(req, res)) return true;
 
     if (req.method === 'PUT' && url.pathname === '/v1/blobs') {
       const bytes = await body(req);
