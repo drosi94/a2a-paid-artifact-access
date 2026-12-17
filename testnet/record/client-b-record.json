@@ -1,0 +1,65 @@
+{
+  "runtime": "node v26.9.0",
+  "devicePublicKey": "fqAO5+uPYx5OnzCMVBu8C5M0wTcB1JpT332HY61TmVc=",
+  "buyer": "0x506fdc0e52e25c007b4ca0044dec6698fe3a6a5b9e5ee0375c1f1a3534497a66",
+  "given": {
+    "fields": [
+      "origin",
+      "purchaseRef",
+      "anchor",
+      "buyer",
+      "secretKey",
+      "signAs",
+      "config"
+    ],
+    "anchor": {
+      "receiptId": "53c38f3c-6120-4570-b73e-5123fcf9d3e3",
+      "metadataHash": "sha256:6362651875575de8b980891f58b669f04dbba9d349fa37fbad7db89d87cd07c7"
+    },
+    "signAs": [
+      "buyer",
+      "self"
+    ]
+  },
+  "results": {
+    "client-b-recovery": {
+      "outcome": "verified",
+      "structure": "passed",
+      "id_verdict": "matched",
+      "receiptId": "53c38f3c-6120-4570-b73e-5123fcf9d3e3",
+      "metadataHash": "sha256:6362651875575de8b980891f58b669f04dbba9d349fa37fbad7db89d87cd07c7",
+      "blobId": "xn5SF6fswA2VcnbhGdR_I0H8gP5oLPQsbq5DwcQC6Ck",
+      "task": "found",
+      "ciphertextSha256": "408c245485f4794159af6d36706993f39d1ab41141066a13c5640676530e442f",
+      "sha256": "60fbc0da9bbf889d62aea1d9d8e8f503a47a4385874ffe79115be9190c6951bb",
+      "matches_presented_agreement": true
+    },
+    "replacement-with-anchor": {
+      "outcome": "commitment-mismatch",
+      "structure": "passed",
+      "id_verdict": "matched",
+      "receiptId": "53c38f3c-6120-4570-b73e-5123fcf9d3e3",
+      "metadataHash": "sha256:28df72f6783696630b285d1459df90acf22db440afd59f2c33fadc2e608b0ee3",
+      "blobId": "QKBgsZvNYJuVVlQ_USSBjGpKk6Y0lZkP1IlJf-His4A",
+      "task": "found",
+      "ciphertextSha256": "7cacd114aa14171a0b57b3e0d0e157927b6c996a55680e12200b7d3d989d2e0e",
+      "sha256": "f40ba85163fdd3e4acc5b4f89737db26f4cdfd3d53fe22a0444e8446853c31df",
+      "matches_presented_agreement": true
+    },
+    "replacement-without-anchor": {
+      "outcome": "unanchored",
+      "structure": "passed",
+      "id_verdict": "unanchored",
+      "receiptId": "53c38f3c-6120-4570-b73e-5123fcf9d3e3",
+      "metadataHash": "sha256:28df72f6783696630b285d1459df90acf22db440afd59f2c33fadc2e608b0ee3",
+      "blobId": "QKBgsZvNYJuVVlQ_USSBjGpKk6Y0lZkP1IlJf-His4A",
+      "task": "found",
+      "ciphertextSha256": "7cacd114aa14171a0b57b3e0d0e157927b6c996a55680e12200b7d3d989d2e0e",
+      "sha256": "f40ba85163fdd3e4acc5b4f89737db26f4cdfd3d53fe22a0444e8446853c31df",
+      "matches_presented_agreement": true
+    },
+    "copied-reference-own-address": {
+      "outcome": "denied"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "protocol": "x402",
+  "x402Version": 2,
+  "scheme": "exact",
+  "network": "eip155:84532",
+  "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+  "amount": "10000",
+  "payTo": "0x9056ECFEB7e8a776332D4Ece612427951ded8493",
+  "payer": "0xfDd3a8222b359A120d5552Ba1cf27B55a7b3a1CE",
+  "nonce": "0x507684e222a2a771e5accd52a346cd9ef83a6b108587c1919917ed5b9f868620",
+  "facilitator": "https://facilitator.payai.network",
+  "rpc": "https://sepolia.base.org",
+  "settleResponse": {
+    "success": true,
+    "transaction": "0x7721518922ad02665548c9a9a35ee853e04e37f7b9db4e664fb43ba619f8d41b",
+    "network": "eip155:84532",
+    "payer": "0xfdd3a8222b359a120d5552ba1cf27b55a7b3a1ce"
+  },
+  "foundByClientB": {
+    "transaction": "0x7721518922ad02665548c9a9a35ee853e04e37f7b9db4e664fb43ba619f8d41b",
+    "blockNumber": 72445879
+  }
+}

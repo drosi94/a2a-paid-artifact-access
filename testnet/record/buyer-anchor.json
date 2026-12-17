@@ -1,0 +1,10 @@
+{
+  "receiptId": "53c38f3c-6120-4570-b73e-5123fcf9d3e3",
+  "metadataHash": "sha256:6362651875575de8b980891f58b669f04dbba9d349fa37fbad7db89d87cd07c7",
+  "purchaseRef": "purchase-42",
+  "provider": "example-seller",
+  "recipient": "0x506fdc0e52e25c007b4ca0044dec6698fe3a6a5b9e5ee0375c1f1a3534497a66",
+  "savedBeforeSettlement": true,
+  "chargesAtSave": 0,
+  "savedAt": "2026-12-16T07:50:13Z"
+}

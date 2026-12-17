@@ -1,0 +1,63 @@
+{
+  "fixture": "synthetic-report-v1",
+  "kit": "1.6.2",
+  "reference_sha256": "6c6470d329b0be93eaa7e36668c1ff3b379a94cde0a076434ca8b58b46a61d7c",
+  "expected_id": "68b5ad5d-f58f-48ae-ad94-d2f45bf48321",
+  "expected_metadata_hash": "sha256:e670855e33fe9ab5c17b212ee432b34da4c0c38a6c49a9cd7ced22686eeb36ca",
+  "damaged_ciphertext": "authentication-failed",
+  "receipt_checks": [
+    {
+      "name": "original",
+      "structure": "passed",
+      "id_verdict": "matched",
+      "matches_presented_agreement": true,
+      "outcome": "verified"
+    },
+    {
+      "name": "swapped-file",
+      "structure": "passed",
+      "id_verdict": "matched",
+      "matches_presented_agreement": false,
+      "outcome": "digest-mismatch"
+    },
+    {
+      "name": "missing-final-lf",
+      "structure": "passed",
+      "id_verdict": "matched",
+      "matches_presented_agreement": false,
+      "outcome": "digest-mismatch"
+    },
+    {
+      "name": "changed-output",
+      "structure": "failed",
+      "id_verdict": "matched",
+      "outcome": "invalid-receipt",
+      "errors": [
+        "output_hash does not match sha256(canonical_bytes)"
+      ]
+    },
+    {
+      "name": "changed-metadata",
+      "structure": "failed",
+      "id_verdict": "matched",
+      "outcome": "invalid-receipt",
+      "errors": [
+        "metadata_hash does not match the recomputed metadata block"
+      ]
+    },
+    {
+      "name": "different-id",
+      "structure": "passed",
+      "id_verdict": "mismatched",
+      "matches_presented_agreement": true,
+      "outcome": "wrong-id"
+    },
+    {
+      "name": "rehashed-receipt-and-file",
+      "structure": "passed",
+      "id_verdict": "matched",
+      "matches_presented_agreement": true,
+      "outcome": "commitment-mismatch"
+    }
+  ]
+}

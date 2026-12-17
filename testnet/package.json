@@ -1,0 +1,11 @@
+{
+  "name": "a2a-paid-artifact-access-testnet",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@mysten/seal": "2.0.5",
+    "@mysten/sui": "3.1.2",
+    "viem": "2.58.13"
+  }
+}
