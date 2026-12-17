@@ -54,3 +54,8 @@ jobs:
         run: |
           sha256sum -c SHA256SUMS
           python3 -I verify.py
+      - name: Check the committed records offline
+        run: |
+          for record in testnet/record testnet/record-x402; do
+            (cd "$record" && sha256sum -c SHA256SUMS && python3 -I verify.py)
+          done

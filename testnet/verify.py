@@ -81,7 +81,8 @@ def word(value):
 
 def rpc_call(url, method, params):
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
-    request = urllib.request.Request(url, body, {"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json", "User-Agent": "a2a-paid-artifact-access-verify/1"}
+    request = urllib.request.Request(url, body, headers)
     with urllib.request.urlopen(request, timeout=30) as response:
         reply = json.load(response)
     if "error" in reply:

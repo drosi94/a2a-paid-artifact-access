@@ -95,7 +95,7 @@ node testnet/run.mjs --testnet  # the public testnets
 
 The offline mode replaces Walrus and the key service with [loopback stand-ins](testnet/standins.mjs) and is what GitHub Actions runs. The testnet mode needs no wallet: the public Walrus publisher stores the two small blobs for one epoch, so their URLs expire and the bundle keeps the ciphertext. Each run uses fresh keys, so receipt IDs and hashes differ between runs.
 
-What this does not show. Settlement is simulated. Both clients ran on one machine. The seller is the loopback fixture, and the record is unsigned. The Seal policy is Mysten's public [owner-only demo package](https://github.com/MystenLabs/sui-move-bootcamp), with a threshold of one. As above, the experiment does not establish who issued the receipt or whether the buyer accepted the work.
+What this does not show. Settlement is simulated in the first record. In the paid record it settled on Base Sepolia, and nothing settled on Sui. Both clients ran on one machine. The seller is the loopback fixture, and the record is unsigned. The Seal policy is Mysten's public [owner-only demo package](https://github.com/MystenLabs/sui-move-bootcamp), with a threshold of one. As above, the experiment does not establish who issued the receipt or whether the buyer accepted the work.
 
 ### With an x402 payment
 
@@ -107,6 +107,19 @@ Client B then needs nothing from the seller to find the payment. It asks the cha
 node testnet/run.mjs --payment x402   # offline, with a stand-in facilitator and chain
 ```
 
-Only the offline mode has been run so far. On testnet the payment settles in test USDC on Base Sepolia through a public facilitator. Run `node testnet/payer.mjs` to create a payer key file and print its address, fund that address from the [Circle faucet](https://faucet.circle.com), then run `node testnet/run.mjs --testnet --payment x402` at a terminal. Before anything is stored, the run checks that the payer holds enough test USDC and that a gas wallet the facilitator lists can pay for a transaction; `--facilitator <url>` picks another public facilitator. The run stops after the anchor is saved and continues only when you type `PAY`. If a step fails after the payment has settled, the run leaves `settled-but-incomplete.json` in the output folder with the anchor and the settlement transaction, so the payment can still be accounted for. Afterwards `python3 -I verify.py --rpc https://sepolia.base.org` in the bundle checks the recorded transaction on chain.
+The [record of the paid run](testnet/record-x402/run-record.json) was written on 16 December 2026 by commit `896efbd`. It used Walrus, Seal and Sui testnets and an x402 v2 `exact` payment of 0.01 test USDC on Base Sepolia through the public PayAI facilitator `https://facilitator.payai.network`. The transaction is [0x7721...d41b](https://sepolia.basescan.org/tx/0x7721518922ad02665548c9a9a35ee853e04e37f7b9db4e664fb43ba619f8d41b). All 14 checks passed. One outcome is new compared with the first record: the swapped receipt without a saved hash gives `payment-unbound` from the chain alone. An earlier attempt at 08:37 UTC did not settle, because the gas wallet of the x402.org facilitator on Base Sepolia was empty. Nothing moved on chain, and the receipt ID of that attempt, `bde86b4b-0968-4a67-8b5d-b0e835de86cc`, is void.
+
+PayAI settles through Multicall3, so the `to` address of the transaction is Multicall3 and not USDC. The checks read only the USDC `AuthorizationUsed` and `Transfer` logs. To check the committed record, offline first and then against the chain:
+
+```sh
+cd testnet/record-x402
+sha256sum -c SHA256SUMS
+python3 -I verify.py
+python3 -I verify.py . --rpc https://base-sepolia-rpc.publicnode.com
+```
+
+The recorded `verify.py` predates the User-Agent fix. Its requests carry Python's default `Python-urllib` User-Agent, which `https://sepolia.base.org` rejects with HTTP 403, so it needs an RPC other than that one. The copy in `testnet/` now sends its own User-Agent.
+
+For your own paid run, the payment settles in test USDC on Base Sepolia through a public facilitator. Run `node testnet/payer.mjs` to create a payer key file and print its address, fund that address from the [Circle faucet](https://faucet.circle.com), then run `node testnet/run.mjs --testnet --payment x402` at a terminal. Before anything is stored, the run checks that the payer holds enough test USDC and that a gas wallet the facilitator lists can pay for a transaction; `--facilitator <url>` picks another public facilitator. The run stops after the anchor is saved and continues only when you type `PAY`. If a step fails after the payment has settled, the run leaves `settled-but-incomplete.json` in the output folder with the anchor and the settlement transaction, so the payment can still be accounted for. Afterwards `python3 -I verify.py . --rpc https://sepolia.base.org` in the bundle checks the recorded transaction on chain.
 
 Limits of this option: Seal access is not gated by the payment, so "payment unlocks the file" stays unverified, and nothing settles on Sui. The agreement asserts the link between the EVM payer and the Sui recipient, and neither key signs for the other. Using the metadata hash as the nonce is a convention of this fixture. The scheme lets the client choose the nonce, but a payment client that picks its own cannot follow it.
